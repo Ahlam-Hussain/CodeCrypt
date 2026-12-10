@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeCrypt - BST Symbol Dictionary</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+  body{background:#0f172a;color:#fff;min-height:100vh;padding:20px}
+  .header{text-align:center;margin:20px 0 30px}
+  .header h1{font-size:32px}
+  .header h1 span{color:#22c55e}
+  .header p{color:#94a3b8;margin-top:8px;font-size:14px}
+  .container{max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:650px){.container{grid-template-columns:1fr}}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px}
+  .card h3{font-size:17px;margin-bottom:12px}
+  input{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;outline:none;margin-bottom:10px;font-size:14px}
+  input:focus{border-color:#22c55e}
+  button{width:100%;padding:12px;border:none;border-radius:10px;background:#22c55e;color:#000;font-weight:700;font-size:14px;cursor:pointer}
+  button:hover{background:#16a34a}
+  button.secondary{background:#334155;color:#fff}
+  button.secondary:hover{background:#475569}
+  button.danger{background:#ef4444;color:#fff}
+  button.danger:hover{background:#dc2626}
+  .output{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;margin-top:12px;font-family:monospace;font-size:13px;white-space:pre-wrap;min-height:45px;color:#e2e8f0;max-height:220px;overflow-y:auto}
+  .output:empty::before{content:"Result yahan aayega...";color:#64748b}
+  .full{grid-column:1 / -1}
+  .dict-box{display:flex;gap:10px}
+  .footer{text-align:center;color:#64748b;font-size:12px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🔐 Code<span>Crypt</span></h1>
+  <p>BST Based Symbol Dictionary | Frontend + C++ Backend</p>
+</div>
+<div class="container">
+  <div class="card">
+    <h3>➕ Add Symbol</h3>
+    <input id="sym" placeholder="Symbol (A-Z) e.g. D" maxlength="1">
+    <input id="code" placeholder="Code (0/1) e.g. 0001">
+    <button onclick="addSymbol()">Add Symbol</button>
+    <div class="output" id="addOut"></div>
+  </div>
+  <div class="card">
+    <h3>🔒 Encode Message</h3>
+    <input id="encMsg" placeholder="Enter Message e.g. CAB">
+    <button onclick="encodeMsg()">Encode</button>
+    <div class="output" id="encOut"></div>
+  </div>
+  <div class="card">
+    <h3>🔓 Decode Code</h3>
+    <input id="decCode" placeholder="Codes with space e.g. 001 1 01">
+    <button onclick="decodeCode()">Decode</button>
+    <div class="output" id="decOut"></div>
+  </div>
+  <div class="card">
+    <h3>🗑️ Delete Symbol</h3>
+    <input id="delSym" placeholder="Symbol to delete e.g. B" maxlength="1">
+    <button class="danger" onclick="deleteSymbol()">Delete Symbol</button>
+    <div class="output" id="delOut"></div>
+  </div>
+  <div class="card full">
+    <h3>📖 Dictionary (Inorder Display)</h3>
+    <div class="dict-box">
+      <button class="secondary" onclick="loadDictionary()">Show Dictionary</button>
+      <button class="secondary" onclick="clearOutputs()">Clear All</button>
+    </div>
+    <div class="output" id="dictOut"></div>
+  </div>
+</div>
+<div class="footer">E4 Symbol Dictionary • DSA Project • C++ Backend (Unchanged) + Node.js + HTML Frontend</div>
+<script>
+  function show(id, text){ document.getElementById(id).textContent = text; }
+  function loading(id){ document.getElementById(id).textContent = "Loading..."; }
+  async function addSymbol(){
+    let symbol = document.getElementById('sym').value.trim();
+    let code = document.getElementById('code').value.trim();
+    if(!symbol || !code){ show('addOut','Please enter Symbol and Code'); return; }
+    loading('addOut');
+    let res = await fetch('/api/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({symbol, code})});
+    let data = await res.json(); show('addOut', data.result);
+  }
+  async function encodeMsg(){
+    let message = document.getElementById('encMsg').value.trim();
+    if(!message){ show('encOut','Please enter a message'); return; }
+    loading('encOut');
+    let res = await fetch('/api/encode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+    let data = await res.json(); show('encOut', data.result);
+  }
+  async function decodeCode(){
+    let val = document.getElementById('decCode').value.trim();
+    if(!val){ show('decOut','Please enter codes'); return; }
+    let codes = val.split(/\s+/);
+    loading('decOut');
+    let res = await fetch('/api/decode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codes})});
+    let data = await res.json(); show('decOut', data.result);
+  }
+  async function deleteSymbol(){
+    let symbol = document.getElementById('delSym').value.trim();
+    if(!symbol){ show('delOut','Please enter symbol'); return; }
+    loading('delOut');
+    let res = await fetch('/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({symbol})});
+    let data = await res.json(); show('delOut', data.result);
+  }
+  async function loadDictionary(){
+    loading('dictOut');
+    let res = await fetch('/api/display');
+    let data = await res.json(); show('dictOut', data.result);
+  }
+  function clearOutputs(){
+    ['addOut','encOut','decOut','delOut','dictOut'].forEach(id=>show(id,''));
+    ['sym','code','encMsg','decCode','delSym'].forEach(id=>document.getElementById(id).value='');
+  }
+  loadDictionary();
+</script>
+</body>
+</html>
