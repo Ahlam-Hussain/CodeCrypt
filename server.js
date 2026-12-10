@@ -8,12 +8,12 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname )));
 
 // ---------- 1. Auto Compile C++ (Works on Render + Windows) ----------
 const isWindows = process.platform === 'win32';
 const exeName = isWindows ? 'program.exe' : './program';
-const cppFile = path.join(__dirname, 'program.cpp');
+const cppFile = path.join(__dirname,'SymSubDict.cpp');
 const exePath = path.join(__dirname, isWindows ? 'program.exe' : 'program');
 
 function compileCpp() {
