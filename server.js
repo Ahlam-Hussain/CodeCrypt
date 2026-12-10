@@ -101,8 +101,10 @@ app.get('/api/display', async (req, res) => {
     const result = await runCpp(`4\n6\n`);
     res.json({ result });
   } catch(e){ res.json({ result: 'Error: ' + e.message }); }
-});
-
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+module.exports = app;
